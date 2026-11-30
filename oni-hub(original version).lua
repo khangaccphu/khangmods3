@@ -5,6 +5,8 @@ local slientaim = false
 local RunService = game:GetService("RunService")
 local espline = false
 local espbox = false
+local LineType = "Below" 
+
 local ESPThickness = 1.5
 local ESPBoxes = {}
 local LineThickness = 1.5
@@ -234,7 +236,14 @@ RunService.RenderStepped:Connect(function()
     if espline == true then
         local validEnemies = {}
         local viewportSize = Camera.ViewportSize
-        local lineOrigin = Vector2.new(viewportSize.X / 2, viewportSize.Y) -- Xuất phát từ đáy màn hình
+        local lineOrigin = Vector2.new(viewportSize.X / 2, viewportSize.Y) -- Mặc định Ở dưới
+
+        if LineType == "top" then
+            lineOrigin = Vector2.new(viewportSize.X / 2, 0) -- Mép trên cùng màn hình
+        elseif LineType == "Center" then
+            lineOrigin = Vector2.new(viewportSize.X / 2, viewportSize.Y / 2) -- Chính giữa tâm ngắm
+        end
+ -- Xuất phát từ đáy màn hình
         local rainbowColor = Color3.fromHSV((tick() * RainbowSpeed) % 1, 1, 1)
 
         for _, model in ipairs(GetEnemyCharacters()) do
@@ -294,10 +303,10 @@ local Toggle = Tab2:CreateToggle({
     if espbox == false then
            for model, box in pairs(ESPBoxes) do
                if box then
-                   box:Remove() -- Xóa khung vuông khỏi màn hình
+                   box:Remove() 
                end
            end
-           ESPBoxes = {} -- Làm sạch danh sách lưu trữ
+           ESPBoxes = {} 
        end
    end,
 })
@@ -316,6 +325,29 @@ local Toggle = Tab2:CreateToggle({
                end
            end
            ESPLines = {} -- Làm sạch danh sách lưu trữ
+       end
+   end,
+
+ 
+})
+
+  Tab2:CreateDropdown({
+   Name = "Type line",
+   Options = {"Below", "Center", "Top"},
+   CurrentOption = {"Ở dưới"},
+   MultipleOptions = false,
+   Flag = "LineTypeFlag",
+   Callback = function(Options)
+       LineType = Options[1] -- Lấy tên lựa chọn người dùng vừa bấm
+       
+        if espline == true then
+           LineType = Options[1]
+       else
+           Rayfield:Notify({
+               Title = "Notification",
+               Content = Please enable ESP first!",
+               Duration = 3
+           })
        end
    end,
 })
